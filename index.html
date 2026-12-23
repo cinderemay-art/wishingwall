@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flash Home | New Year Wishing Wall 2027</title>
+<style>
+:root{--yellow:#ffcf00;--red:#e3262e;--ink:#202124;--cream:#fff8e7;--muted:#6c6c6c}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,"Noto Sans Thai",Tahoma,Arial,sans-serif;background:#fff9e9;color:var(--ink)}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.topbar{height:8px;background:linear-gradient(90deg,var(--yellow) 0 65%,var(--red) 65%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:17px clamp(18px,4vw,58px);background:#fff;box-shadow:0 4px 22px #6a430d10;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.4px}.brandmark{width:42px;height:42px;border-radius:13px;background:var(--yellow);display:grid;place-items:center;color:var(--red);font-weight:1000;font-size:23px;box-shadow:inset 0 -4px #e8b900}
+.brand small{display:block;font-size:10px;letter-spacing:2px;color:#777;font-weight:700}
+.nav{display:flex;gap:9px}.nav button{padding:10px 15px;border-radius:999px;background:#fff4c7;color:#5b4700;font-weight:800}.nav .primary{background:var(--red);color:white}
+.hero{position:relative;overflow:hidden;text-align:center;padding:48px 18px 34px;background:radial-gradient(circle at 12% 25%,#fff 0 2px,transparent 3px),radial-gradient(circle at 87% 22%,#fff 0 3px,transparent 4px),linear-gradient(135deg,#ffe16a,#ffca00 55%,#ffdc51)}
+.hero:before,.hero:after{content:"✦  ✧  ✦  ✧  ✦";position:absolute;color:#fff8;letter-spacing:18px;font-size:24px;transform:rotate(-15deg)}.hero:before{left:-30px;top:20px}.hero:after{right:-20px;bottom:15px}
+.eyebrow{font-size:12px;letter-spacing:4px;font-weight:900;color:#8a1d20}.hero h1{font-size:clamp(36px,7vw,76px);line-height:.98;margin:12px 0 4px;color:var(--red);font-weight:1000;letter-spacing:-2px;text-shadow:2px 3px 0 #fff8}.year{font-size:clamp(48px,8vw,88px);font-weight:1000;color:#fff;text-shadow:0 4px 0 #dba900,0 8px 20px #9a620055;line-height:1}
+.hero p{margin:15px auto 0;max-width:620px;color:#674a00;font-weight:650;font-size:clamp(14px,2vw,18px)}
+.hero-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:23px}.pill{padding:13px 20px;border-radius:999px;font-weight:850;box-shadow:0 5px 0 #9d1c20}.pill.red{background:var(--red);color:#fff}.pill.white{background:#fff;color:#a51c22;box-shadow:0 5px 0 #d9a900}
+main{max-width:1250px;margin:auto;padding:26px clamp(14px,3vw,38px) 50px}
+.wallhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:17px}.wallhead h2{font-size:clamp(22px,3vw,32px);margin:0;color:#242424}.wallhead p{margin:4px 0 0;color:var(--muted);font-size:13px}.stats{display:flex;gap:8px}.stat{background:#fff;border:1px solid #f0e5c9;border-radius:14px;padding:9px 13px;font-size:12px;color:#6b5b35}.stat b{font-size:18px;color:var(--red);margin-right:4px}
+.wall{min-height:390px;border-radius:25px;padding:22px;background:linear-gradient(135deg,#fffdf7,#fff0c5);border:1px solid #f1dfaa;box-shadow:0 14px 35px #7c5a1510;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-content:start;position:relative;overflow:hidden}
+.wall:before{content:"";position:absolute;inset:0;opacity:.24;background-image:radial-gradient(#d6a900 1px,transparent 1px);background-size:19px 19px;pointer-events:none}
+.note{position:relative;z-index:1;min-height:160px;padding:17px 17px 14px;border-radius:15px;box-shadow:0 7px 15px #573b2018;transform:rotate(var(--tilt));animation:pop .55s cubic-bezier(.2,.8,.2,1) both;border-top:5px solid var(--accent);display:flex;flex-direction:column;gap:10px}
+.note:nth-child(4n+1){background:#fff}.note:nth-child(4n+2){background:#ffe7a0}.note:nth-child(4n+3){background:#fbe0df}.note:nth-child(4n){background:#e8f0dc}
+.note .emoji{font-size:22px}.note .message{font-size:15px;line-height:1.55;font-weight:650;overflow-wrap:anywhere}.note footer{margin-top:auto;border-top:1px solid #00000012;padding-top:9px;display:flex;justify-content:space-between;gap:8px;color:#74654c;font-size:11px;font-weight:750}
+@keyframes pop{from{opacity:0;transform:translateY(22px) scale(.88) rotate(var(--tilt))}to{opacity:1;transform:translateY(0) scale(1) rotate(var(--tilt))}}
+.bottom-cta{margin-top:23px;background:#242424;color:#fff;border-radius:20px;padding:20px 23px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.bottom-cta h3{margin:0 0 5px;font-size:20px}.bottom-cta p{margin:0;color:#ddd;font-size:13px}.bottom-cta button{background:var(--yellow);color:#2c260e;border-radius:999px;padding:13px 20px;font-weight:900}
+footer.site{text-align:center;padding:23px;color:#8a7951;font-size:11px;letter-spacing:1px}
+.modal{display:none;position:fixed;inset:0;background:#171717aa;z-index:10;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.panel{width:min(100%,480px);background:#fff;border-radius:24px;padding:25px;box-shadow:0 25px 70px #0004;position:relative}.panel h2{margin:0 0 5px;color:var(--red)}.panel .sub{color:#777;font-size:13px;margin:0 0 18px}.close{position:absolute;right:16px;top:13px;background:#f5f1e8;border-radius:50%;width:34px;height:34px;font-size:20px}
+label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#51452d}input,textarea,select{width:100%;border:1px solid #e7dfcc;border-radius:12px;padding:12px;background:#fffdf8;outline:none}input:focus,textarea:focus,select:focus{border-color:#e4b900;box-shadow:0 0 0 3px #ffcf0030}textarea{min-height:110px;resize:vertical}.submit{margin-top:17px;width:100%;background:var(--red);color:white;padding:14px;border-radius:13px;font-weight:900}.hint{font-size:11px;color:#888;margin-top:10px;line-height:1.5}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#242424;color:#fff;padding:12px 18px;border-radius:999px;z-index:20;display:none;box-shadow:0 8px 30px #0003;font-size:13px}
+.adminbar{display:none;margin:12px 0;padding:12px;background:#fff;border:1px solid #eee;border-radius:12px;justify-content:space-between;align-items:center;gap:10px}.adminbar.show{display:flex}.adminbar button{background:#222;color:white;border-radius:9px;padding:9px 12px;font-size:12px}
+@media(max-width:600px){header{padding:13px 15px}.brand small{display:none}.nav button{padding:9px 11px;font-size:12px}.hero{padding:39px 13px 30px}.wall{grid-template-columns:1fr;padding:15px}.note{min-height:135px}.stats{width:100%}.stat{flex:1}.bottom-cta{padding:18px}}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<header>
+  <div class="brand"><div class="brandmark">F</div><div>FLASH HOME<small>NEW YEAR CELEBRATION 2027</small></div></div>
+  <div class="nav"><button id="adminBtn">Admin</button><button class="primary" id="writeBtn">✍ เขียนคำอวยพร</button></div>
+</header>
+<section class="hero">
+  <div class="eyebrow">ONE TEAM • ONE HEART • ONE NEW BEGINNING</div>
+  <h1>HAPPY NEW YEAR</h1><div class="year">2027</div>
+  <p>ส่งความสุข ส่งคำอวยพร และแบ่งปันพลังดี ๆ ให้เพื่อนร่วมทีม Flash Home</p>
+  <div class="hero-actions"><button class="pill red" id="writeBtn2">＋ SEND YOUR WISH</button><button class="pill white" id="scrollWall">ดูคำอวยพรทั้งหมด ↓</button></div>
+</section>
+<main id="wallSection">
+  <div class="wallhead"><div><h2>💛 Wishing Wall</h2><p>ทุกข้อความคือความปรารถนาดีที่ส่งถึงกัน</p></div><div class="stats"><div class="stat"><b id="count">0</b>ข้อความ</div><div class="stat"><b>LIVE</b> MESSAGE BOARD</div></div></div>
+  <div class="adminbar" id="adminbar"><span><b>โหมดผู้ดูแล</b> · จัดการข้อความตัวอย่างในเครื่องนี้</span><button id="clearBtn">ล้างข้อความทั้งหมด</button></div>
+  <section class="wall" id="wall" aria-live="polite"></section>
+  <div class="bottom-cta"><div><h3>ข้อความเล็ก ๆ ส่งต่อความสุขได้เสมอ 💌</h3><p>ร่วมเป็นส่วนหนึ่งของกระดานคำอวยพร Flash Home</p></div><button id="writeBtn3">เขียนคำอวยพรของคุณ</button></div>
+</main>
+<footer class="site">FLASH HOME · A NEW YEAR, A NEW BEGINNING TOGETHER</footer>
+
+<div class="modal" id="modal">
+  <div class="panel">
+    <button class="close" id="close">×</button>
+    <h2>ส่งคำอวยพรปีใหม่ 💛</h2><p class="sub">ฝากข้อความดี ๆ ไว้บนกระดาน Wishing Wall</p>
+    <form id="wishForm">
+      <label for="name">ชื่อผู้ส่ง</label><input id="name" maxlength="40" placeholder="เช่น คุณสมชาย" required>
+      <label for="team">แผนก / ทีม</label><input id="team" maxlength="40" placeholder="เช่น Marketing Team" required>
+      <label for="message">ข้อความอวยพร</label><textarea id="message" maxlength="220" placeholder="ขอให้ปีใหม่นี้เป็นปีที่ดีของพวกเราทุกคน..." required></textarea>
+      <label for="emoji">เลือกอีโมจิ</label><select id="emoji"><option>🎉</option><option>💛</option><option>✨</option><option>🚀</option><option>🎊</option><option>❤️</option><option>🌟</option><option>🥳</option></select>
+      <button class="submit" type="submit">ส่งคำอวยพรขึ้นกระดาน →</button>
+    </form>
+    <div class="hint">โปรดใช้ข้อความสุภาพและเหมาะสมกับกิจกรรมภายในองค์กร</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const starter=[
+{name:"Marketing Team",team:"FLASH HOME",message:"ขอให้ปี 2027 เป็นปีแห่งโอกาสใหม่ ๆ และความสำเร็จของพวกเราทุกคน",emoji:"🎉"},
+{name:"Retail Team",team:"FLASH HOME",message:"ขอให้ทุกคนมีความสุข สุขภาพแข็งแรง และเติบโตไปด้วยกันนะ",emoji:"💛"},
+{name:"Operation Team",team:"FLASH HOME",message:"ขอบคุณทุกความทุ่มเท ขอให้ปีใหม่นี้เต็มไปด้วยพลังดี ๆ",emoji:"✨"},
+{name:"BD Team",team:"FLASH HOME",message:"ขอให้ Flash Home ก้าวหน้า เติบโต และประสบความสำเร็จยิ่ง ๆ ขึ้นไป",emoji:"🚀"}
+];
+const KEY="fh_wishing_wall_2027";
+let wishes=JSON.parse(localStorage.getItem(KEY)||"null")||starter;
+const wall=document.getElementById("wall"),count=document.getElementById("count"),modal=document.getElementById("modal");
+function save(){localStorage.setItem(KEY,JSON.stringify(wishes));}
+function render(){wall.innerHTML="";wishes.slice().reverse().forEach((w,i)=>{const card=document.createElement("article");card.className="note";card.style.setProperty("--tilt",`${((i%5)-2)*.45}deg`);card.style.setProperty("--accent",["#e3262e","#e5b500","#d94b50","#8aa86a"][i%4]);const em=document.createElement("div");em.className="emoji";em.textContent=w.emoji||"💛";const msg=document.createElement("div");msg.className="message";msg.textContent=w.message;const foot=document.createElement("footer");const nm=document.createElement("span");nm.textContent=w.name;const tm=document.createElement("span");tm.textContent=w.team;foot.append(nm,tm);card.append(em,msg,foot);wall.append(card)});count.textContent=wishes.length;}
+function openModal(){modal.classList.add("open")}function closeModal(){modal.classList.remove("open")}
+function toast(s){const t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
+["writeBtn","writeBtn2","writeBtn3"].forEach(id=>document.getElementById(id).onclick=openModal);
+document.getElementById("close").onclick=closeModal;modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+document.getElementById("scrollWall").onclick=()=>document.getElementById("wallSection").scrollIntoView({behavior:"smooth"});
+document.getElementById("wishForm").addEventListener("submit",e=>{e.preventDefault();const w={name:document.getElementById("name").value.trim(),team:document.getElementById("team").value.trim(),message:document.getElementById("message").value.trim(),emoji:document.getElementById("emoji").value};if(!w.name||!w.team||!w.message)return;wishes.push(w);save();render();e.target.reset();closeModal();toast("ส่งคำอวยพรเรียบร้อยแล้ว 💛");});
+document.getElementById("adminBtn").onclick=()=>document.getElementById("adminbar").classList.toggle("show");
+document.getElementById("clearBtn").onclick=()=>{if(confirm("ต้องการลบข้อความทั้งหมดในเบราว์เซอร์นี้หรือไม่?")){wishes=[];save();render();toast("ล้างข้อความแล้ว")}};
+const channel=("BroadcastChannel" in window)?new BroadcastChannel("fh_wishing_wall"):null;
+if(channel){channel.onmessage=e=>{if(e.data&&Array.isArray(e.data)){wishes=e.data;render();}};const originalSave=save;save=()=>{originalSave();channel.postMessage(wishes);};}
+window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue){wishes=JSON.parse(e.newValue);render();}});
+render();
+</script>
+</body></html>
