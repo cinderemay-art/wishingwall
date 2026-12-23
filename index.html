@@ -30,6 +30,7 @@ main{max-width:1250px;margin:auto;padding:26px clamp(14px,3vw,38px) 50px}
 footer.site{text-align:center;padding:23px;color:#8a7951;font-size:11px;letter-spacing:1px}
 .modal{display:none;position:fixed;inset:0;background:#171717aa;z-index:10;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.panel{width:min(100%,480px);background:#fff;border-radius:24px;padding:25px;box-shadow:0 25px 70px #0004;position:relative}.panel h2{margin:0 0 5px;color:var(--red)}.panel .sub{color:#777;font-size:13px;margin:0 0 18px}.close{position:absolute;right:16px;top:13px;background:#f5f1e8;border-radius:50%;width:34px;height:34px;font-size:20px}
 label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#51452d}input,textarea,select{width:100%;border:1px solid #e7dfcc;border-radius:12px;padding:12px;background:#fffdf8;outline:none}input:focus,textarea:focus,select:focus{border-color:#e4b900;box-shadow:0 0 0 3px #ffcf0030}textarea{min-height:110px;resize:vertical}.submit{margin-top:17px;width:100%;background:var(--red);color:white;padding:14px;border-radius:13px;font-weight:900}.hint{font-size:11px;color:#888;margin-top:10px;line-height:1.5}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#242424;color:#fff;padding:12px 18px;border-radius:999px;z-index:20;display:none;box-shadow:0 8px 30px #0003;font-size:13px}
+.adminbar{display:none;margin:12px 0;padding:12px;background:#fff;border:1px solid #eee;border-radius:12px;justify-content:space-between;align-items:center;gap:10px}.adminbar.show{display:flex}.adminbar button{background:#222;color:white;border-radius:9px;padding:9px 12px;font-size:12px}
 @media(max-width:600px){header{padding:13px 15px}.brand small{display:none}.nav button{padding:9px 11px;font-size:12px}.hero{padding:39px 13px 30px}.wall{grid-template-columns:1fr;padding:15px}.note{min-height:135px}.stats{width:100%}.stat{flex:1}.bottom-cta{padding:18px}}
 </style>
 </head>
@@ -37,7 +38,7 @@ label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#5145
 <div class="topbar"></div>
 <header>
   <div class="brand"><div class="brandmark">F</div><div>FLASH HOME<small>NEW YEAR CELEBRATION 2027</small></div></div>
-  <div class="nav"><button class="primary" id="writeBtn">✍ เขียนคำอวยพร</button></div>
+  <div class="nav"><button id="adminBtn">Admin</button><button class="primary" id="writeBtn">✍ เขียนคำอวยพร</button></div>
 </header>
 <section class="hero">
   <div class="eyebrow">ONE TEAM • ONE HEART • ONE NEW BEGINNING</div>
@@ -47,6 +48,7 @@ label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#5145
 </section>
 <main id="wallSection">
   <div class="wallhead"><div><h2>💛 Wishing Wall</h2><p>ทุกข้อความคือความปรารถนาดีที่ส่งถึงกัน</p></div><div class="stats"><div class="stat"><b id="count">0</b>ข้อความ</div><div class="stat"><b>LIVE</b> MESSAGE BOARD</div></div></div>
+  <div class="adminbar show" id="adminbar"><span><b>สถานะระบบ</b> · <span id="connectionStatus">กำลังเชื่อมต่อ Firebase…</span></span></div>
   <section class="wall" id="wall" aria-live="polite"></section>
   <div class="bottom-cta"><div><h3>ข้อความเล็ก ๆ ส่งต่อความสุขได้เสมอ 💌</h3><p>ร่วมเป็นส่วนหนึ่งของกระดานคำอวยพร Flash Home</p></div><button id="writeBtn3">เขียนคำอวยพรของคุณ</button></div>
 </main>
@@ -58,7 +60,7 @@ label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#5145
     <h2>ส่งคำอวยพรปีใหม่ 💛</h2><p class="sub">ฝากข้อความดี ๆ ไว้บนกระดาน Wishing Wall</p>
     <form id="wishForm">
       <label for="name">ชื่อผู้ส่ง</label><input id="name" maxlength="40" placeholder="เช่น คุณสมชาย" required>
-      <label for="team">แผนก / ทีม</label><input id="team" maxlength="40" placeholder="เช่น Marketing Team" required>
+      <label for="team">สาขา</label><input id="team" maxlength="40" placeholder="เช่น สาขากรุงเทพฯ" required>
       <label for="message">ข้อความอวยพร</label><textarea id="message" maxlength="220" placeholder="ขอให้ปีใหม่นี้เป็นปีที่ดีของพวกเราทุกคน..." required></textarea>
       <label for="emoji">เลือกอีโมจิ</label><select id="emoji"><option>🎉</option><option>💛</option><option>✨</option><option>🚀</option><option>🎊</option><option>❤️</option><option>🌟</option><option>🥳</option></select>
       <button class="submit" type="submit">ส่งคำอวยพรขึ้นกระดาน →</button>
@@ -67,45 +69,113 @@ label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#5145
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script>
-// วาง Web app URL จาก Apps Script (ลงท้ายด้วย /exec) ตรงนี้
-const SCRIPT_URL="https://script.google.com/macros/s/AKfycbyLJpfKXgA2UPZlK9683Fs_SxSw0Gu8fMogAaGOOP2XXHmxGSn595fdUjs_ecf7D77qtg/exec";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, onSnapshot,
+  query, orderBy, limit, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-let wishes=[];
-const wall=document.getElementById("wall"),count=document.getElementById("count"),modal=document.getElementById("modal"),form=document.getElementById("wishForm"),submitBtn=form.querySelector(".submit");
-function render(){wall.innerHTML="";wishes.slice().reverse().forEach((w,i)=>{const card=document.createElement("article");card.className="note";card.style.setProperty("--tilt",`${((i%5)-2)*.45}deg`);card.style.setProperty("--accent",["#e3262e","#e5b500","#d94b50","#8aa86a"][i%4]);const em=document.createElement("div");em.className="emoji";em.textContent=w.emoji||"💛";const msg=document.createElement("div");msg.className="message";msg.textContent=w.message;const foot=document.createElement("footer");const nm=document.createElement("span");nm.textContent=w.name;const tm=document.createElement("span");tm.textContent=w.team;foot.append(nm,tm);card.append(em,msg,foot);wall.append(card)});count.textContent=wishes.length;}
-function showStatus(text){wall.innerHTML="";const p=document.createElement("p");p.textContent=text;wall.append(p);}
-let lastData="";
-async function load(){
-  try{
-    const res=await fetch(SCRIPT_URL);
-    const data=await res.json();
-    const text=JSON.stringify(data);
-    if(text===lastData)return;
-    lastData=text;wishes=data;
-    if(wishes.length)render();else{count.textContent=0;showStatus("ยังไม่มีคำอวยพร มาเขียนเป็นคนแรกกัน 💛");}
-  }catch(err){if(!lastData)showStatus("โหลดคำอวยพรไม่สำเร็จ กรุณารีเฟรชหน้าอีกครั้ง");}
+const firebaseConfig = {
+  apiKey: "AIzaSyClbNLPsEwCnsbA9EARQzbF4NXsOMEEa7E",
+  authDomain: "flash-home-wishes-wall-2027.firebaseapp.com",
+  projectId: "flash-home-wishes-wall-2027",
+  storageBucket: "flash-home-wishes-wall-2027.firebasestorage.app",
+  messagingSenderId: "314098160659",
+  appId: "1:314098160659:web:53ad59403d56305cb65be6",
+  measurementId: "G-PF0XB16JL8"
+};
+
+const wall = document.getElementById("wall");
+const count = document.getElementById("count");
+const modal = document.getElementById("modal");
+const status = document.getElementById("connectionStatus");
+let db;
+
+function openModal(){ modal.classList.add("open"); }
+function closeModal(){ modal.classList.remove("open"); }
+function toast(message){
+  const el=document.getElementById("toast");
+  el.textContent=message; el.style.display="block";
+  setTimeout(()=>el.style.display="none",2800);
 }
-function openModal(){modal.classList.add("open")}function closeModal(){modal.classList.remove("open")}
-function toast(s){const t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
-["writeBtn","writeBtn2","writeBtn3"].forEach(id=>document.getElementById(id).onclick=openModal);
-document.getElementById("close").onclick=closeModal;modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
-document.getElementById("scrollWall").onclick=()=>document.getElementById("wallSection").scrollIntoView({behavior:"smooth"});
-form.addEventListener("submit",async e=>{
+function render(wishes){
+  wall.innerHTML="";
+  count.textContent=String(wishes.length);
+  if(!wishes.length){
+    const empty=document.createElement("div");
+    empty.style.cssText="grid-column:1/-1;text-align:center;padding:65px 15px;color:#8a7951;font-weight:700;line-height:1.8";
+    empty.textContent="ยังไม่มีคำอวยพร มาเป็นคนแรกที่ส่งความสุขให้ชาว Flash Home กันนะ 💛";
+    wall.append(empty); return;
+  }
+  wishes.forEach((w,i)=>{
+    const card=document.createElement("article");
+    card.className="note";
+    card.style.setProperty("--tilt",`${((i%5)-2)*.45}deg`);
+    card.style.setProperty("--accent",["#e3262e","#e5b500","#d94b50","#8aa86a"][i%4]);
+    const em=document.createElement("div"); em.className="emoji"; em.textContent=w.emoji||"💛";
+    const msg=document.createElement("div"); msg.className="message"; msg.textContent=w.message||"";
+    const foot=document.createElement("footer");
+    const nm=document.createElement("span"); nm.textContent=w.name||"ไม่ระบุชื่อ";
+    const tm=document.createElement("span"); tm.textContent=w.team||"Flash Home";
+    foot.append(nm,tm); card.append(em,msg,foot); wall.append(card);
+  });
+}
+
+["writeBtn","writeBtn2","writeBtn3"].forEach(id=>document.getElementById(id).addEventListener("click",openModal));
+document.getElementById("close").addEventListener("click",closeModal);
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
+document.getElementById("scrollWall").addEventListener("click",()=>document.getElementById("wallSection").scrollIntoView({behavior:"smooth"}));
+document.getElementById("adminBtn").addEventListener("click",()=>document.getElementById("adminbar").classList.toggle("show"));
+
+document.getElementById("wishForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const w={};["name","team","message","emoji"].forEach(id=>w[id]=document.getElementById(id).value.trim());
-  if(!w.name||!w.team||!w.message)return;
-  submitBtn.disabled=true;toast("กำลังส่ง...");
+  const submit=e.currentTarget.querySelector(".submit");
+  const wish={
+    name:document.getElementById("name").value.trim(),
+    team:document.getElementById("team").value.trim(),
+    message:document.getElementById("message").value.trim(),
+    emoji:document.getElementById("emoji").value,
+    createdAt:serverTimestamp()
+  };
+  if(!wish.name||!wish.team||!wish.message) return;
+  submit.disabled=true; submit.textContent="กำลังส่งข้อความ…";
   try{
-    const res=await fetch(SCRIPT_URL,{method:"POST",body:new URLSearchParams(w)});
-    if((await res.text())!=="ok")throw new Error();
-    form.reset();closeModal();toast("ส่งคำอวยพรเรียบร้อยแล้ว 💛");
-    await load();
-  }catch(err){toast("ส่งไม่สำเร็จ กรุณาลองใหม่");}
-  submitBtn.disabled=false;
+    await addDoc(collection(db,"wishes"),wish);
+    e.currentTarget.reset(); closeModal(); toast("ส่งคำอวยพรเรียบร้อยแล้ว 💛");
+  }catch(error){
+    console.error("Firestore write failed:",error);
+    toast("ส่งไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อและ Firestore Rules");
+  }finally{submit.disabled=false;submit.textContent="ส่งคำอวยพรขึ้นกระดาน →";}
 });
-showStatus("กำลังโหลดคำอวยพร...");
-load();
-setInterval(load,20000);
+
+try{
+  const app=initializeApp(firebaseConfig);
+  db=getFirestore(app);
+
+  // Listen to the whole collection first. Avoid orderBy(createdAt),
+  // because Firestore orderBy excludes documents without that field.
+  const wishesRef=collection(db,"wishes");
+  status.textContent="กำลังเชื่อมต่อกับ Firestore…";
+  onSnapshot(wishesRef,{includeMetadataChanges:true},snapshot=>{
+    const items=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+    items.sort((a,b)=>{
+      const ta=a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+      const tb=b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+      return tb-ta;
+    });
+    render(items.slice(0,100));
+    const source=snapshot.metadata.fromCache ? "ข้อมูลจาก Cache" : "เชื่อมต่อ Server แล้ว";
+    status.textContent=`${source} · รับ Real-time · ${items.length} ข้อความ`;
+    console.info("Firestore listener update:",items.length,"documents; fromCache:",snapshot.metadata.fromCache);
+  },error=>{
+    console.error("Firestore listener failed:",error);
+    status.textContent=`Listener error: ${error.code || error.message}`;
+    toast("โหลดคำอวยพรไม่สำเร็จ: "+(error.code || "ตรวจสอบ Console"));
+  });
+}catch(error){
+  console.error("Firebase initialization failed:",error);
+  status.textContent=`Firebase init error: ${error.message}`;
+}
 </script>
 </body></html>
