@@ -31,6 +31,7 @@ footer.site{text-align:center;padding:23px;color:#8a7951;font-size:11px;letter-s
 .modal{display:none;position:fixed;inset:0;background:#171717aa;z-index:10;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.panel{width:min(100%,480px);background:#fff;border-radius:24px;padding:25px;box-shadow:0 25px 70px #0004;position:relative}.panel h2{margin:0 0 5px;color:var(--red)}.panel .sub{color:#777;font-size:13px;margin:0 0 18px}.close{position:absolute;right:16px;top:13px;background:#f5f1e8;border-radius:50%;width:34px;height:34px;font-size:20px}
 label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#51452d}input,textarea,select{width:100%;border:1px solid #e7dfcc;border-radius:12px;padding:12px;background:#fffdf8;outline:none}input:focus,textarea:focus,select:focus{border-color:#e4b900;box-shadow:0 0 0 3px #ffcf0030}textarea{min-height:110px;resize:vertical}.submit{margin-top:17px;width:100%;background:var(--red);color:white;padding:14px;border-radius:13px;font-weight:900}.hint{font-size:11px;color:#888;margin-top:10px;line-height:1.5}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#242424;color:#fff;padding:12px 18px;border-radius:999px;z-index:20;display:none;box-shadow:0 8px 30px #0003;font-size:13px}
 @media(max-width:600px){header{padding:13px 15px}.brand small{display:none}.nav button{padding:9px 11px;font-size:12px}.hero{padding:39px 13px 30px}.wall{grid-template-columns:1fr;padding:15px}.note{min-height:135px}.stats{width:100%}.stat{flex:1}.bottom-cta{padding:18px}}
+.popup{position:fixed;right:16px;bottom:76px;width:min(calc(100% - 32px),340px);background:#fff;border-top:5px solid var(--red);border-radius:18px;padding:16px 18px;box-shadow:0 16px 45px #0004;z-index:15;display:none;cursor:pointer;overflow-wrap:anywhere}.popup.show{display:block;animation:rise .4s ease both}.popup small{color:#8a7951;font-weight:800}.popup p{margin:8px 0;font-weight:650;line-height:1.55}@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 </style>
 </head>
 <body>
@@ -66,6 +67,7 @@ label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#5145
     <div class="hint">โปรดใช้ข้อความสุภาพและเหมาะสมกับกิจกรรมภายในองค์กร</div>
   </div>
 </div>
+<div class="popup" id="popup" role="status"><small>💌 คำอวยพรใหม่</small><p id="popupMsg"></p><small id="popupFrom"></small></div>
 <div class="toast" id="toast"></div>
 <script>
 // วาง Web app URL จาก Apps Script (ลงท้ายด้วย /exec) ตรงนี้
@@ -76,13 +78,36 @@ const wall=document.getElementById("wall"),count=document.getElementById("count"
 function render(){wall.innerHTML="";wishes.slice().reverse().forEach((w,i)=>{const card=document.createElement("article");card.className="note";card.style.setProperty("--tilt",`${((i%5)-2)*.45}deg`);card.style.setProperty("--accent",["#e3262e","#e5b500","#d94b50","#8aa86a"][i%4]);const em=document.createElement("div");em.className="emoji";em.textContent=w.emoji||"💛";const msg=document.createElement("div");msg.className="message";msg.textContent=w.message;const foot=document.createElement("footer");const nm=document.createElement("span");nm.textContent=w.name;const tm=document.createElement("span");tm.textContent=w.team;foot.append(nm,tm);card.append(em,msg,foot);wall.append(card)});count.textContent=wishes.length;}
 function showStatus(text){wall.innerHTML="";const p=document.createElement("p");p.style.cssText="grid-column:1/-1;text-align:center;padding:65px 15px;color:#8a7951;font-weight:700";p.textContent=text;wall.append(p);}
 let lastData="";
+// ป๊อปอัปคำอวยพรใหม่จากคนอื่น
+const popup=document.getElementById("popup"),queue=[],mine=[];
+const keyOf=w=>JSON.stringify([w.name,w.team,w.message,w.emoji]);
+let seen=null,popupBusy=false;
+function findNew(data){
+  const now={};
+  data.forEach(w=>{const k=keyOf(w);now[k]=(now[k]||0)+1;
+    if(seen&&now[k]>(seen[k]||0)){const i=mine.indexOf(k);if(i>-1)mine.splice(i,1);else queue.push(w);}
+  });
+  seen=now;
+  if(!popupBusy)nextPopup();
+}
+function nextPopup(){
+  popup.classList.remove("show");
+  const w=queue.shift();
+  popupBusy=!!w;
+  if(!w)return;
+  document.getElementById("popupMsg").textContent=`${w.emoji||"💛"} ${w.message}`;
+  document.getElementById("popupFrom").textContent=`${w.name} · ${w.team}`;
+  popup.classList.add("show");
+  popup.timer=setTimeout(nextPopup,6000);
+}
+popup.addEventListener("click",()=>{clearTimeout(popup.timer);nextPopup();});
 async function load(){
   try{
     const res=await fetch(SCRIPT_URL);
     const data=await res.json();
     const text=JSON.stringify(data);
     if(text===lastData)return;
-    lastData=text;wishes=data;
+    lastData=text;wishes=data;findNew(data);
     if(wishes.length)render();else{count.textContent=0;showStatus("ยังไม่มีคำอวยพร มาเป็นคนแรกที่ส่งความสุขให้ชาว Flash Home กันนะ 💛");}
   }catch(err){if(!lastData)showStatus("โหลดคำอวยพรไม่สำเร็จ กรุณารีเฟรชหน้าอีกครั้ง");}
 }
@@ -95,7 +120,7 @@ form.addEventListener("submit",async e=>{
   e.preventDefault();
   const w={};["name","team","message","emoji"].forEach(id=>w[id]=document.getElementById(id).value.trim());
   if(!w.name||!w.team||!w.message)return;
-  submitBtn.disabled=true;toast("กำลังส่ง...");
+  submitBtn.disabled=true;toast("กำลังส่ง...");mine.push(keyOf(w));
   try{
     const res=await fetch(SCRIPT_URL,{method:"POST",body:new URLSearchParams(w)});
     if((await res.text())!=="ok")throw new Error();
@@ -106,6 +131,6 @@ form.addEventListener("submit",async e=>{
 });
 showStatus("กำลังโหลดคำอวยพร...");
 load();
-setInterval(load,20000);
+setInterval(load,10000);
 </script>
 </body></html>
