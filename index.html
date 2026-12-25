@@ -75,7 +75,6 @@ label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#5145
 <script>
 // พลุเคลื่อนไหว
 (()=>{
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c=document.getElementById("fireworks"), x=c.getContext("2d");
   const colors=["#e3262e","#ff7a00","#e6a800","#e83e8c","#7b4dff","#1e88e5"];
   let W,H,parts=[],next=0,last=0;
