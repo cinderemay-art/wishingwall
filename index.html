@@ -45,6 +45,7 @@ label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#5145
 /* หัวข้อภาษาอังกฤษใช้ PG Christmas (รุ่น DEMO มีเฉพาะตัวพิมพ์เล็ก) */
 .hero h1{font-family:"PGChristmas","Mitr",Tahoma,sans-serif;text-transform:lowercase}
 .hero h1{letter-spacing:0;line-height:1.1;font-size:clamp(46px,9vw,112px)}.eyebrow{font-family:Mitr,sans-serif;font-weight:600}.brand,.year{font-family:Mitr,sans-serif}.year{font-weight:700}
+#musicBtn{position:fixed;left:16px;bottom:16px;z-index:9;background:#fff;color:#a51c22;border:2px solid var(--red);border-radius:999px;padding:10px 16px;font-weight:600;box-shadow:0 6px 18px #0003}
 </style>
 </head>
 <body>
@@ -82,6 +83,53 @@ label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#5145
 </div>
 <div class="popup" id="popup" role="status"><small>💌 คำอวยพรใหม่</small><p id="popupMsg"></p><small id="popupFrom"></small></div>
 <div class="toast" id="toast"></div>
+<button id="musicBtn" type="button" aria-pressed="false">🔇 เปิดเพลง</button>
+<script>
+// เพลงพื้นหลัง: ถ้ามีไฟล์ music.mp3 จะใช้ไฟล์นั้น ถ้าไม่มีจะเล่นทำนอง Auld Lang Syne ที่สร้างจากโค้ด
+(()=>{
+  const btn=document.getElementById("musicBtn");
+  const file=new Audio("music.mp3"); file.loop=true; file.volume=.35; file.preload="auto";
+  let noFile=false; file.addEventListener("error",()=>noFile=true);
+  // [ความถี่โน้ต, จำนวนจังหวะ]
+  const G=392,A=440,C=523.25,D=587.33,E=659.25,H=783.99,I=880;
+  const song=[[G,1],[C,1.5],[C,.5],[C,1],[E,1],[D,1.5],[C,.5],[D,1],[E,1],[C,1.5],[C,.5],[E,1],[H,1],[I,3],[I,1],[H,1.5],[E,.5],[E,1],[C,1],[D,1.5],[C,.5],[D,1],[E,1],[C,1.5],[A,.5],[A,1],[G,1],[C,3],[0,2]];
+  let ctx,timer,index=0,when=0,on=false;
+  function note(freq,t,len){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="triangle";o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len);
+  }
+  function tick(){
+    while(when<ctx.currentTime+.6){
+      const [f,beats]=song[index],len=beats*.55;
+      if(f) note(f,when,len);
+      when+=len;index=(index+1)%song.length;
+    }
+  }
+  function synth(){
+    ctx.resume();
+    if(when<ctx.currentTime) when=ctx.currentTime+.1;
+    clearInterval(timer);tick();timer=setInterval(tick,200);
+  }
+  function play(){
+    on=true;show();
+    const AC=window.AudioContext||window.webkitAudioContext;
+    ctx=ctx||new AC();ctx.resume();
+    if(noFile) synth(); else file.play().catch(()=>{if(on) synth();});
+  }
+  function stop(){on=false;show();file.pause();clearInterval(timer);if(ctx) ctx.suspend();}
+  function show(){btn.textContent=on?"🔊 ปิดเพลง":"🔇 เปิดเพลง";btn.setAttribute("aria-pressed",on);}
+  // เบราว์เซอร์ไม่ให้เล่นเสียงเอง จึงเริ่มเพลงเมื่อผู้ใช้กดครั้งแรก
+  function first(e){document.removeEventListener("click",first,true);if(e.target!==btn) play();}
+  document.addEventListener("click",first,true);
+  btn.addEventListener("click",()=>on?stop():play());
+  document.addEventListener("visibilitychange",()=>{
+    if(!on) return;
+    if(document.hidden){file.pause();if(ctx) ctx.suspend();}else play();
+  });
+})();
+</script>
 <canvas id="fireworks" aria-hidden="true"></canvas>
 <script>
 // พลุเคลื่อนไหว
