@@ -94,7 +94,7 @@ input:focus,textarea:focus{border-color:#e4b900}
   <div class="hero-actions"><button class="pill red" id="writeBtn">✍ เขียนคำอวยพร</button><button class="pill white" id="scrollWall">ดูคำอวยพรทั้งหมด ↓</button></div>
 </section>
 <main id="wallSection">
-  <div class="wallhead"><div><h2>💛 Wishing Wall</h2><p>ทุกข้อความคือความปรารถนาดีที่ส่งถึงกัน</p></div><div class="stats"><div class="stat"><b id="count">0</b>ข้อความ</div><div class="stat"><b>LIVE</b> MESSAGE BOARD</div></div></div>
+  <div class="wallhead"><div><h2>💛 Wishing Wall</h2><p>ทุกข้อความคือความปรารถนาดีที่ส่งถึงกัน</p></div><div class="stats"><button class="stat" id="exportBtn" type="button" hidden>⬇ Export Excel</button><div class="stat"><b id="count">0</b>ข้อความ</div><div class="stat"><b>LIVE</b> MESSAGE BOARD</div></div></div>
   <div class="adminbar" id="adminbar"><span><b>สถานะระบบ</b> · <span id="connectionStatus">กำลังเชื่อมต่อ Firebase…</span></span></div>
   <section class="wall" id="wall" aria-live="polite"></section>
   <div class="bottom-cta"><div><h3>ข้อความเล็ก ๆ ส่งต่อความสุขได้เสมอ 💌</h3><p>ขอบคุณที่ร่วมแบ่งปันคำอวยพรให้เพื่อนร่วมทีม Flash Home</p></div></div>
@@ -221,6 +221,28 @@ let db;
 // มือถือใช้ลิงก์ปกติ โหลดข้อความล่าสุดครั้งเดียว เพื่อประหยัดโควตาการอ่าน
 const isScreen=new URLSearchParams(location.search).get("screen")==="1";
 let phoneItems=[], phoneTotal=0;
+
+// ปุ่มดาวน์โหลด Excel แสดงเฉพาะลิงก์ของ host
+const exportBtn=document.getElementById("exportBtn");
+exportBtn.hidden=!isScreen;
+exportBtn.addEventListener("click",async()=>{
+  exportBtn.disabled=true; toast("กำลังเตรียมไฟล์…");
+  try{
+    const XLSX=await import("https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs");
+    const snapshot=await getDocs(query(collection(db,"wishes"),orderBy("createdAt")));
+    const rows=[["เวลา","ชื่อ","สาขา","ข้อความ","อีโมจิ"]];
+    snapshot.docs.forEach(doc=>{const w=doc.data();rows.push([w.createdAt?.toDate().toLocaleString("th-TH"),w.name,w.team,w.message,w.emoji]);});
+    const sheet=XLSX.utils.aoa_to_sheet(rows);
+    sheet["!cols"]=[{wch:22},{wch:24},{wch:20},{wch:70},{wch:8}];
+    const book=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book,sheet,"คำอวยพร");
+    XLSX.writeFile(book,"wishes.xlsx");
+    toast(`ดาวน์โหลดแล้ว ${rows.length-1} ข้อความ`);
+  }catch(error){
+    console.error("Export failed:",error);
+    toast("ดาวน์โหลดไม่สำเร็จ กรุณาลองใหม่");
+  }finally{exportBtn.disabled=false;}
+});
 async function loadOnce(ref){
   try{
     const snapshot=await getDocs(query(ref,orderBy("createdAt","desc"),limit(30)));
@@ -246,7 +268,7 @@ function nextPopup(){
   const w=queue.shift();
   popupBusy=!!w;
   if(!w) return;
-  document.getElementById("popupMsg").textContent=`${w.emoji||"💛"} ${w.message}`;
+  document.getElementById("popupMsg").textContent=w.message;
   document.getElementById("popupFrom").textContent=`${w.name} · ${w.team}`;
   void popup.offsetWidth; // ให้อนิเมชันเล่นใหม่
   popup.classList.add("show");
@@ -275,12 +297,11 @@ function render(wishes){
     card.className="note";
     card.style.setProperty("--tilt",`${((i%5)-2)*.45}deg`);
     card.style.setProperty("--accent",["#e3262e","#e5b500","#d94b50","#8aa86a"][i%4]);
-    const em=document.createElement("div"); em.className="emoji"; em.textContent=w.emoji||"💛";
     const msg=document.createElement("div"); msg.className="message"; msg.textContent=w.message||"";
     const foot=document.createElement("footer");
     const nm=document.createElement("span"); nm.textContent=w.name||"ไม่ระบุชื่อ";
     const tm=document.createElement("span"); tm.textContent=w.team||"Flash Home";
-    foot.append(nm,tm); card.append(em,msg,foot); wall.append(card);
+    foot.append(nm,tm); card.append(msg,foot); wall.append(card);
   });
 }
 
