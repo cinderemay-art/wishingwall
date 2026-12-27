@@ -176,7 +176,7 @@ label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#5145
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getFirestore, collection, addDoc, onSnapshot,
-  query, orderBy, limit, serverTimestamp, getCountFromServer
+  query, orderBy, limit, serverTimestamp, getCountFromServer, getDocs
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -194,6 +194,25 @@ const count = document.getElementById("count");
 const modal = document.getElementById("modal");
 const status = document.getElementById("connectionStatus");
 let db;
+
+// จอใหญ่ของ host เปิดด้วยลิงก์ต่อท้าย ?screen=1 (อัปเดตทันทีและมีป๊อปอัป)
+// มือถือใช้ลิงก์ปกติ โหลดข้อความล่าสุดครั้งเดียว เพื่อประหยัดโควตาการอ่าน
+const isScreen=new URLSearchParams(location.search).get("screen")==="1";
+let phoneItems=[], phoneTotal=0;
+async function loadOnce(ref){
+  try{
+    const snapshot=await getDocs(query(ref,orderBy("createdAt","desc"),limit(30)));
+    const mine=phoneItems.filter(w=>w.local);
+    phoneItems=[...mine,...snapshot.docs.map(doc=>doc.data())];
+    phoneTotal=phoneItems.length;
+    try{ phoneTotal=(await getCountFromServer(ref)).data().count; }catch(error){ console.warn(error); }
+    render(phoneItems); count.textContent=String(phoneTotal);
+  }catch(error){
+    console.error("Firestore read failed:",error);
+    status.textContent=`โหลดคำอวยพรไม่สำเร็จ (${error.code || error.message})`;
+    document.getElementById("adminbar").classList.add("show");
+  }
+}
 
 // ป๊อปอัปคำอวยพรใหม่จากคนอื่น
 const popup=document.getElementById("popup"), queue=[];
@@ -263,7 +282,12 @@ document.getElementById("wishForm").addEventListener("submit",async e=>{
   submit.disabled=true; submit.textContent="กำลังส่งข้อความ…";
   try{
     await addDoc(collection(db,"wishes"),wish);
-    form.reset(); closeModal(); toast("ส่งคำอวยพรเรียบร้อยแล้ว 💛");
+    form.reset(); closeModal();
+    if(!isScreen){
+      // แสดงข้อความของตัวเองบนกระดานโดยไม่ต้องอ่านฐานข้อมูลซ้ำ
+      phoneItems.unshift({...wish,local:true}); phoneTotal++;
+      render(phoneItems); count.textContent=String(phoneTotal);
+    } toast("ส่งคำอวยพรเรียบร้อยแล้ว 💛");
   }catch(error){
     console.error("Firestore write failed:",error);
     toast("ส่งไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อและ Firestore Rules");
@@ -278,7 +302,8 @@ try{
   const wishesRef=collection(db,"wishes");
   let total=0, newest=null;
   const showTotal=()=>{count.textContent=String(total);};
-  onSnapshot(query(wishesRef,orderBy("createdAt","desc"),limit(100)),async snapshot=>{
+  if(!isScreen) loadOnce(wishesRef);
+  else onSnapshot(query(wishesRef,orderBy("createdAt","desc"),limit(100)),async snapshot=>{
     const items=snapshot.docs.map(doc=>doc.data());
     const first=newest===null;
     let latest=newest||0;
