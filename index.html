@@ -55,6 +55,28 @@ label{display:block;font-size:12px;font-weight:850;margin:13px 0 6px;color:#5145
 @media(max-width:600px){.snow i:nth-child(odd){display:none}}
 @keyframes snow{from{transform:translate(0,0)}50%{transform:translate(14px,250px)}to{transform:translate(-6px,540px)}}
 @media(max-width:1000px){.tree{right:4px;width:175px}.mascot{width:150px}}
+/* ===== Glassmorphism ===== */
+body{background:radial-gradient(circle at 8% 45%,#ffcf00cc 0 8%,transparent 32%),radial-gradient(circle at 92% 62%,#ff7a7acc 0 6%,transparent 30%),radial-gradient(circle at 45% 90%,#ffb347cc 0 8%,transparent 34%),#fff3cc;background-attachment:fixed}
+header,.stat,.wall,.note,.panel,.popup,.toast,#musicBtn,.pill.white,.adminbar{border:1px solid #ffffffb3;box-shadow:0 8px 32px #7c5a1526,inset 0 1px 0 #ffffffb3}
+header,.stat,.wall,.panel,.popup,.toast,#musicBtn,.pill.white,.bottom-cta,.modal{-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+header{background:#ffffff73}
+.stat,.pill.white,#musicBtn,.adminbar{background:#ffffff66}
+.wall{background:linear-gradient(135deg,#ffffff73,#ffffff33)}
+/* การ์ดไม่ใส่ blur เพื่อไม่ให้มือถือกระตุกเมื่อมีข้อความเยอะ */
+.note:nth-child(n){border-top:5px solid var(--accent)}
+.note:nth-child(4n+1){background:linear-gradient(135deg,#ffffffcc,#ffffff80)}
+.note:nth-child(4n+2){background:linear-gradient(135deg,#ffe38acc,#ffe38a73)}
+.note:nth-child(4n+3){background:linear-gradient(135deg,#ffd0cecc,#ffd0ce73)}
+.note:nth-child(4n){background:linear-gradient(135deg,#dcebc8cc,#dcebc873)}
+.bottom-cta{background:#242424b3;border:1px solid #ffffff40}
+.modal{background:#17171755}
+.panel{background:#ffffffbf}
+input,textarea{background:#ffffffa6;border-color:#ffffff}
+input:focus,textarea:focus{border-color:#e4b900}
+.popup{background:#ffffffb3;border-top:5px solid var(--red)}
+.toast{background:#242424b3}
+.pill.red{background:#e3262ee0;border:1px solid #ffffff80}
+#musicBtn{border:2px solid #e3262e99}
 </style>
 </head>
 <body>
