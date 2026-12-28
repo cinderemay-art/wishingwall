@@ -198,7 +198,7 @@ input:focus,textarea:focus{border-color:#e4b900}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getFirestore, collection, addDoc, onSnapshot,
-  query, orderBy, limit, serverTimestamp, getCountFromServer, getDocs
+  query, orderBy, serverTimestamp, getCountFromServer, getDocs
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -218,7 +218,7 @@ const status = document.getElementById("connectionStatus");
 let db;
 
 // จอใหญ่ของ host เปิดด้วยลิงก์ต่อท้าย ?screen=1 (อัปเดตทันทีและมีป๊อปอัป)
-// มือถือใช้ลิงก์ปกติ โหลดข้อความล่าสุดครั้งเดียว เพื่อประหยัดโควตาการอ่าน
+// มือถือใช้ลิงก์ปกติ โหลดข้อความครั้งเดียวตอนเปิดเว็บ เพื่อประหยัดโควตาการอ่าน
 const isScreen=new URLSearchParams(location.search).get("screen")==="1";
 let phoneItems=[], phoneTotal=0;
 
@@ -245,7 +245,7 @@ exportBtn.addEventListener("click",async()=>{
 });
 async function loadOnce(ref){
   try{
-    const snapshot=await getDocs(query(ref,orderBy("createdAt","desc"),limit(30)));
+    const snapshot=await getDocs(query(ref,orderBy("createdAt","desc")));
     const mine=phoneItems.filter(w=>w.local);
     phoneItems=[...mine,...snapshot.docs.map(doc=>doc.data())];
     phoneTotal=phoneItems.length;
@@ -341,12 +341,12 @@ try{
   const app=initializeApp(firebaseConfig);
   db=getFirestore(app);
 
-  // ดึงเฉพาะ 100 ข้อความล่าสุด เพื่อประหยัดจำนวนการอ่าน
+  // แสดงทุกข้อความ เรียงจากใหม่ไปเก่า
   const wishesRef=collection(db,"wishes");
   let total=0, newest=null;
   const showTotal=()=>{count.textContent=String(total);};
   if(!isScreen) loadOnce(wishesRef);
-  else onSnapshot(query(wishesRef,orderBy("createdAt","desc"),limit(100)),async snapshot=>{
+  else onSnapshot(query(wishesRef,orderBy("createdAt","desc")),async snapshot=>{
     const items=snapshot.docs.map(doc=>doc.data());
     const first=newest===null;
     let latest=newest||0;
